@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manav Dedakiya | Quick view</title>
+<style>
+body{max-width:760px;margin:auto;padding:24px;font:15px/1.55 system-ui,sans-serif;background:#f4eedd;color:#1c150a}
+h1{font-size:28px}h2{margin-top:28px;border-bottom:2px solid #7a1f17;font-size:19px}h3{font-size:16px;margin-top:16px}
+a{color:#7a1f17}ul{padding-left:20px}.bar{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+@media print{.bar{display:none}body{background:#fff;padding:0;font-size:11px}}
+</style>
+</head>
+<body>
+<h1>Manav Dedakiya</h1>
+<p>3rd-year Computer Engineering student, Dharmsinh Desai University (graduating 2028). Security and full-stack development.</p>
+<div class="bar"><a href="index.html">Back to the archive room</a><button onclick="print()">Save as PDF</button><a id="resume" hidden download>Download résumé</a></div>
+<main></main>
+<script src="data.js"></script>
+<script>
+const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e}, main=document.querySelector('main');
+const a=(t,u)=>{const e=el('a',t);e.href=u;return e};
+if(RESUME) Object.assign(document.getElementById('resume'),{href:RESUME,hidden:false});
+const file=k=>FILES.find(f=>f.key===k);
+const list=f=>{main.append(el('h2',f.title));const ul=el('ul');f.items.filter(x=>x.url||!x.hideIfNoUrl).forEach(x=>{const li=el('li');li.append(x.url?a(x.name,x.url):el('strong',x.name));if(x.note)li.append(' · '+x.note);ul.append(li)});main.append(ul)};
+list(file('blue'));
+main.append(el('h2','Projects'));
+PROJECTS.forEach(p=>{const h=el('h3');h.append(a(p.name,p.repo));main.append(h,el('p',p.about+' ('+p.stack+')'))});
+list(file('green'));list(file('yellow'));
+</script>
+</body>
+</html>

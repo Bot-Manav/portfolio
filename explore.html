@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Manav | Walk the archive</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body{background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}
+header{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;font-size:13px;text-shadow:0 0 6px #000}
+#tip{position:fixed;bottom:14px;left:0;right:0;text-align:center;padding:0 14px;text-shadow:0 0 6px #000;pointer-events:none;font-size:13px}
+#act{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
+#stick{position:fixed;left:22px;bottom:56px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(232,220,192,.35);display:none;touch-action:none}
+#stick i{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:rgba(232,220,192,.4)}
+@media (pointer:coarse){#stick{display:block}#tip{font-size:12px}}
+#enter{position:fixed;inset:0;background:radial-gradient(circle,#15100a,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;z-index:5}
+#enter h1{letter-spacing:.2em}
+</style>
+</head>
+<body>
+<header><a class="btn" href="index.html">&larr; Scroll version</a><span id="score"></span></header>
+<button id="act"></button><div id="stick"><i></i></div><div id="tip" aria-live="polite"></div>
+<div id="enter"><h1>THE ARCHIVE</h1><p>Drag to look around. Walk with WASD or arrows (on a phone, use the stick).<br>Your torch follows the pointer. Find 4 files and 5 clues.</p><button id="start">Switch on the torch</button></div>
+<script src="data.js"></script><script src="ui.js"></script><script src="three.min.js"></script><script src="textures.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+document.body.prepend(R.domElement);
+const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2('#000',.045);
+const cam=new THREE.PerspectiveCamera(68,1,.05,40); cam.rotation.order='YXZ'; scene.add(cam);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), rnd=(a,b)=>a+Math.random()*(b-a), clamp=THREE.MathUtils.clamp;
+const loader=new THREE.TextureLoader();
+function T(k,rx=1,ry=1){const t=loader.load(TEX[k]);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  if(rx!==1||ry!==1){t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;t.repeat.set(rx,ry)}return t}
+const std=(o)=>new THREE.MeshStandardMaterial({roughness:.85,...o});
+const tm=(k,rx,ry,o={})=>{const t=T(k,rx,ry);return std({map:t,bumpMap:t,bumpScale:.6,...o})};
+const wood=tm('wood',1,1,{roughness:.6}), rust=tm('rust',1,1,{metalness:.45,roughness:.55}), card=tm('card'), dark=std({color:'#141210',roughness:.5,metalness:.3}),
+  steel=std({color:'#55534e',metalness:.7,roughness:.4}), paper=std({color:'#d6c9a6'}), plaster=std({color:'#6f6b60'});
+function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const cyl=(r1,r2,h,m,x,y,z,p)=>mesh(new THREE.CylinderGeometry(r1,r2,h,18),m,x,y,z,p);
+const solids=[]; const solid=(x,z,w,d)=>solids.push({x,z,w:w/2,d:d/2});
+// ---- room: 9 wide, 8 deep, 3.6 high
+const plane=(w,h,m,x,y,z,rx=0,ry=0)=>{const o=mesh(new THREE.PlaneGeometry(w,h),m,x,y,z);o.rotation.set(rx,ry,0);o.castShadow=false;return o};
+plane(9,8,tm('floor',3,3,{roughness:.62,bumpScale:1.2}),0,0,0,-Math.PI/2);
+plane(9,8,tm('wall',2,2,{color:'#55524c'}),0,3.6,0,Math.PI/2);
+const wm=tm('wall',2,1,{bumpScale:2});
+plane(9,3.6,wm,0,1.8,-4); plane(9,3.6,wm,0,1.8,4,0,Math.PI); plane(8,3.6,wm,-4.5,1.8,0,0,Math.PI/2); plane(8,3.6,wm,4.5,1.8,0,0,-Math.PI/2);
+[[9,0,-3.98],[9,0,3.98]].forEach(([w,x,z])=>box(w,.16,.04,plaster,x,.08,z));[-4.48,4.48].forEach(x=>box(.04,.16,8,plaster,x,.08,0));
+// pipes and fan
+const pipe=(len,x,y,z,axis)=>{const p=cyl(.06,.06,len,dark,x,y,z);if(axis==='x')p.rotation.z=Math.PI/2;else p.rotation.x=Math.PI/2};
+pipe(9,0,3.4,-3.5,'x');pipe(8,-2.2,3.48,0,'z');pipe(8,2.4,3.48,0,'z');
+const fan=new THREE.Group();fan.position.set(0,3.25,-.5);scene.add(fan);cyl(.03,.03,.35,dark,0,.18,0,fan);cyl(.14,.14,.14,steel,0,0,0,fan);
+for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI/2;fan.add(a);box(.75,.015,.19,wood,.5,0,0,a)}
+// door
+plane(1.15,2.7,tm('door',1,1,{roughness:.55}),1.65,1.35,-3.97);
+[-.64,.64].forEach(dx=>box(.12,2.8,.09,plaster,1.65+dx,1.4,-3.96));box(1.4,.12,.09,plaster,1.65,2.78,-3.96);
+mesh(new THREE.SphereGeometry(.05,16,12),steel,1.2,1.15,-3.9);
+// binders, ledgers and paper stacks
+const sides=['#1e1c1a','#3a342b','#252b25','#40281f'].map(c=>std({color:c}));
+function binder(x,y,z,ry,k=Math.floor(rnd(0,6))){const h=rnd(.36,.46),w=rnd(.09,.13),front=std({map:T('s'+k)}),s=sides[k%4];
+  const o=mesh(new THREE.BoxGeometry(w,h,.3),[s,s,s,s,front,s],x,y+h/2,z);o.rotation.y=ry;o.rotation.z=Math.random()<.12?.12:0;return w}
+const pm=std({map:T('papers')});
+const stack=(x,y,z,ry)=>{const o=mesh(new THREE.BoxGeometry(.42,.12,.3),[pm,pm,paper,paper,pm,pm],x,y+.06,z);o.rotation.y=ry};
+function fill(y,x,z0,z1,ry){let z=z0;while(z<z1){if(Math.random()<.16){stack(x,y,z+.2,ry+rnd(-.1,.1));z+=.47}else z+=binder(x,y,z+.06,ry)+.015}}
+// left wall: tall bookshelf (red file)
+[-1.83,.63].forEach(z=>box(.5,3.05,.08,wood,-4.2,1.52,z));box(.04,3.05,2.4,wood,-4.46,1.52,-.6);
+[.12,.72,1.32,1.92,2.52,3.05].forEach((y,i)=>{box(.52,.06,2.5,wood,-4.2,y,-.6);if(i===2){fill(y+.03,-4.2,-1.75,-1.05,Math.PI/2);fill(y+.03,-4.2,-.2,.5,Math.PI/2)}else if(i<5)fill(y+.03,-4.2,-1.75,.5,Math.PI/2)});
+solid(-4.2,-.6,.6,2.6);
+// right wall: low steel rack (green file)
+[-.9,1.3].forEach(z=>[3.9,4.4].forEach(x=>box(.05,1.75,.05,rust,x,.88,z)));
+[.18,.86,1.7].forEach((y,i)=>{box(.56,.06,2.28,rust,4.15,y,.2);if(i===0){fill(y+.03,4.15,-.82,-.15,-Math.PI/2);fill(y+.03,4.15,.6,1.2,-Math.PI/2)}else if(i===1)fill(y+.03,4.15,-.82,1.2,-Math.PI/2);else{stack(4.15,y+.03,-.4,0);stack(4.15,y+.03,.7,.2)}});
+solid(4.15,.2,.65,2.35);
+// back wall: desk, chair, typewriter, lamp, cork board, high shelf
+box(1.9,.08,.85,wood,-1.2,.82,-3.5);
+[['drawerL',-1.92],['drawerR',-.48]].forEach(([k,x])=>{const f=std({map:T(k)});mesh(new THREE.BoxGeometry(.46,.72,.74),[wood,wood,wood,wood,f,wood],x,.42,-3.53)});
+solid(-1.2,-3.5,1.95,.9);
+box(.46,.14,.34,dark,-1.15,.93,-3.5);box(.42,.06,.1,dark,-1.15,1.01,-3.64);const sheet=box(.26,.24,.006,paper,-1.15,1.14,-3.66);sheet.rotation.x=-.15;
+for(let r=0;r<3;r++)for(let i=0;i<9;i++)cyl(.016,.016,.02,steel,-1.33+i*.045+r*.008,1.01-r*.015,-3.46+r*.055);
+cyl(.11,.13,.03,dark,-1.9,.88,-3.65);const a1=cyl(.015,.015,.42,dark,-1.9,1.07,-3.65);a1.rotation.z=.25;const a2=cyl(.015,.015,.34,dark,-1.84,1.39,-3.6);a2.rotation.z=-.7;
+const shade=cyl(.05,.14,.16,dark,-1.68,1.47,-3.55);shade.rotation.z=.5;
+const lamp=new THREE.PointLight('#ffae55',2.2,3.5,2);lamp.position.set(-1.62,1.33,-3.45);scene.add(lamp);
+const chair=new THREE.Group();chair.position.set(-1.3,0,-2.75);chair.rotation.y=.5;scene.add(chair);
+box(.48,.06,.46,wood,0,.52,0,chair);box(.44,.26,.04,wood,0,.98,.24,chair);cyl(.02,.02,.44,dark,0,.74,.24,chair);cyl(.04,.04,.45,dark,0,.28,0,chair);
+for(let i=0;i<5;i++){const g=new THREE.Group();g.rotation.y=i*Math.PI*.4;chair.add(g);box(.32,.04,.06,wood,.16,.07,0,g);mesh(new THREE.SphereGeometry(.035,10,8),dark,.32,.035,0,g)}
+solid(-1.3,-2.75,.55,.55);
+plane(1.45,.97,tm('cork'),-1.2,1.78,-3.96);
+box(2.3,.07,.34,wood,-1.2,2.42,-3.82);[-2.2,-.2].forEach(x=>box(.06,.3,.26,wood,x,2.26,-3.85));
+stack(-1.95,2.45,-3.82,0);stack(-.45,2.45,-3.82,.1);
+// corner shelf by the door (blue file)
+[1.1,2.05].forEach(y=>box(.9,.06,.45,wood,3.55,y,-3.77));[3.13,3.97].forEach(x=>box(.05,.95,.45,wood,x,1.57,-3.77));
+// loose and stacked archive boxes
+const carton=(x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);box(.56,.36,.44,card,0,.18,0,g);box(.6,.08,.48,card,0,.39,0,g);box(.14,.04,.01,dark,0,.24,.223,g);return g};
+[[-2.75,0,-3.6],[-2.75,.43,-3.6],[-2.72,.86,-3.62],[-3.4,0,-3.55],[-3.38,.43,-3.55],[.35,0,-3.6],[.33,.43,-3.62],[4.05,0,-2.4],[4.07,.43,-2.38],[4.05,0,-1.75]].forEach(([x,y,z])=>{carton(x,y,z,rnd(-.12,.12));if(!y)solid(x,z,.62,.5)});
+carton(-4.2,3.1,-1.1,.1);carton(-4.2,3.1,-.3,-.08);
+const loose=[[-2.9,1.6],[2.4,2.4],[2.6,-1.6]].map(([x,z])=>carton(x,0,z,rnd(0,3)));
+// ---- the four case files, using the covers from the artwork
+const spots={red:{p:V(-4.12,1.66,-.6),ry:Math.PI/2,w:.47,h:.58},green:{p:V(4.08,.46,.2),ry:-Math.PI/2,w:.42,h:.5},
+  yellow:{p:V(-1.2,2.71,-3.8),ry:0,w:.42,h:.52},blue:{p:V(3.55,1.39,-3.74),ry:0,w:.42,h:.52}};
+const files=FILES.map((f,i)=>{const s=spots[f.key], cv=document.createElement('canvas'), tex=new THREE.CanvasTexture(cv), im=new Image();
+  cv.width=320;cv.height=396;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  im.onload=()=>{const g=cv.getContext('2d');g.drawImage(im,0,0,320,396);
+    const [bx,by,bw,bh]=f.box,[lx,ly,lw,lh]=f.label, kx=320/bw, ky=396/bh;
+    g.fillStyle='#000';g.font='bold 26px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(f.title,(lx-bx+lw/2)*kx,(ly-by+lh/2)*ky,lw*kx-14);tex.needsUpdate=true};
+  im.src=TEX[f.key];
+  const side=std({map:T(f.key),color:'#666'}), front=std({map:tex,emissive:'#fff',emissiveMap:tex,emissiveIntensity:.04,roughness:.6});
+  const m=mesh(new THREE.BoxGeometry(s.w,s.h,.11),[side,side,side,side,front,side],s.p.x,s.p.y,s.p.z);m.rotation.y=s.ry;
+  return {i,key:f.key,title:f.title,mesh:m}});
+// clues
+const clues=[['Holds a Cisco Ethical Hacker badge.',-3,2.6],['Takes part in public HackerOne programs.',3.2,3],['Knock-Knock checks privacy policies against real requests.',1.6,-2.6],
+  ['DKS was fuzzed 1.5 million times with Atheris.',-3.3,-2],['Studying Computer Engineering at DDU, class of 2028.',.6,.4]].map(([text,x,z])=>{
+  const o=box(.22,.006,.3,std({color:'#efe4c2',emissive:'#d8b25a',emissiveIntensity:.12}),x,.008,z);o.rotation.y=rnd(0,3);o.userData={text};return o});
+// ---- light: a dark room and a real torch
+const amb=new THREE.HemisphereLight('#7f8aa8','#1a1208',.2);scene.add(amb);
+const cookie=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
+  [[0,'#fff'],[.22,'#fff'],[.3,'#b9b4a8'],[.55,'#d8d2c2'],[.62,'#8e897e'],[.82,'#6a655c'],[1,'#000']].forEach(s=>r.addColorStop(...s));g.fillStyle=r;g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const torch=new THREE.SpotLight('#ffe8c2',48,16,.56,.55,1.6);torch.map=cookie;torch.castShadow=true;torch.shadow.mapSize.set(1024,1024);torch.shadow.bias=-.001;torch.shadow.camera.near=.2;
+scene.add(torch,torch.target);
+const spill=new THREE.PointLight('#ffd9a0',.5,3,2);scene.add(spill);
+// hand-held torch in view
+const held=new THREE.Group();cam.add(held);
+const body=cyl(.028,.028,.2,std({color:'#2b2b2e',metalness:.8,roughness:.35}),0,0,0,held);body.rotation.x=Math.PI/2;
+const head=cyl(.046,.03,.07,steel,0,0,-.13,held);head.rotation.x=-Math.PI/2;
+cyl(.048,.048,.012,std({color:'#8a8780',metalness:.9,roughness:.25,emissive:'#3a2c14'}),0,0,-.165,held).rotation.x=Math.PI/2;
+held.traverse(o=>o.castShadow=false);
+// dust drifting in the beam
+const N=700, dp=new Float32Array(N*3), dc=new Float32Array(N*3), dg=new THREE.BufferGeometry();
+for(let i=0;i<N;i++){dp[i*3]=rnd(-4.4,4.4);dp[i*3+1]=rnd(0,3.4);dp[i*3+2]=rnd(-3.9,3.9)}
+dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('color',new THREE.BufferAttribute(dc,3));
+scene.add(new THREE.Points(dg,new THREE.PointsMaterial({size:.011,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+// ---- input
+let yaw=0,pitch=-.05,px=0,py=0,on=false,drag=null,stick={x:0,y:0},near=null,found=0,note='',noteUntil=0,walked=0,stride=0;
+const pos=V(0,1.62,2.9), keys={}, ray=new THREE.Raycaster(), open=()=>document.querySelector('dialog[open]');
+const clear=()=>{for(const k in keys)keys[k]=false;stick.x=stick.y=0;drag=null};
+addEventListener('keydown',e=>{if(open()||!on)return;const k=e.key.toLowerCase();keys[k]=true;if(k.startsWith('arrow'))e.preventDefault();if((k==='e'||k==='enter')&&near){e.preventDefault();clear();openFile(near.i)}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',clear);
+const view=R.domElement, aimAt=e=>{px=e.clientX/innerWidth*2-1;py=-(e.clientY/innerHeight)*2+1};
+view.addEventListener('pointerdown',e=>{aimAt(e);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};el.setPointerCapture(e.pointerId)});
+view.addEventListener('pointermove',e=>{aimAt(e);if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
+  yaw+=dx*.0045;pitch=clamp(pitch+dy*.0035,-1.1,.9)}});
+view.addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId&&drag.moved<8){ray.setFromCamera({x:px,y:py},cam);const f=pick();if(f){clear();openFile(f.i)}}drag=null});
+view.addEventListener('pointercancel',()=>drag=null);
+const st=$('#stick'), knob=st.firstElementChild;
+function move(e){const r=st.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*30}px,${y*30}px)`}
+st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);move(e)});st.addEventListener('pointermove',e=>{if(st.hasPointerCapture(e.pointerId))move(e)});
+['pointerup','pointercancel'].forEach(n=>st.addEventListener(n,()=>{stick.x=stick.y=0;knob.style.transform=''}));
+// first file hit by the ray, if close enough and not hidden behind furniture
+function pick(){scene.updateMatrixWorld();const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&!held.children.includes(h.object));
+  return hit&&hit.distance<3.4?files.find(f=>f.mesh===hit.object):null}
+// ---- sound: torch click and footsteps, made in code
+let ac;
+function sfx(freq,len,vol){if(!ac)return;const n=ac.sampleRate*len,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
+$('#start').onclick=()=>{try{ac=new AudioContext()}catch(e){}sfx(5000,.05,.5);on=true;$('#enter').remove()};
+$('#act').onclick=()=>{if(near){clear();openFile(near.i)}};
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const score=()=>$('#score').textContent=`Files ${files.filter(f=>seen.has(f.key)).length}/4 · Clues ${found}/${clues.length}`;
+addEventListener('seen',score);score();
+function blocked(x,z){return Math.abs(x)>4.2||Math.abs(z)>3.75||solids.some(s=>Math.abs(x-s.x)<s.w+.22&&Math.abs(z-s.z)<s.d+.22)}
+const beamAim=V(0,1.4,-4), dir=V(), tmp=V();
+let last=performance.now();
+function step(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  let fw=0,sd=0;
+  if(on&&!open()){fw=!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown)-stick.y;sd=!!keys.d-!!keys.a+stick.x;yaw+=(!!keys.arrowleft-!!keys.arrowright)*1.9*dt}
+  const len=Math.hypot(fw,sd);
+  if(len>.1){const k=2.2*dt/Math.max(1,len), dx=(-Math.sin(yaw)*fw+Math.cos(yaw)*sd)*k, dz=(-Math.cos(yaw)*fw-Math.sin(yaw)*sd)*k, ox=pos.x, oz=pos.z;
+    if(!blocked(pos.x+dx,pos.z))pos.x+=dx; if(!blocked(pos.x,pos.z+dz))pos.z+=dz;
+    const d=Math.hypot(pos.x-ox,pos.z-oz);walked+=d;stride+=d;if(stride>.62){stride=0;sfx(rnd(280,420),.14,.45)}}
+  for(const o of loose){const dx=o.position.x-pos.x,dz=o.position.z-pos.z,d=Math.hypot(dx,dz)||1;
+    if(d<.62){const x=clamp(pos.x+dx/d*.62,-4.15,4.15),z=clamp(pos.z+dz/d*.62,-3.7,3.7);
+      if(!solids.some(s=>Math.abs(x-s.x)<s.w+.25&&Math.abs(z-s.z)<s.d+.25)){o.position.x=x;o.position.z=z;o.rotation.y+=dx*dt*.6}}}
+  cam.position.set(pos.x,pos.y+Math.sin(walked*10)*.028,pos.z);cam.rotation.set(pitch,yaw,0);cam.updateMatrixWorld();
+  // torch: held low right, pointed where the pointer is, with a little lag and hand sway
+  held.position.set(.2*Math.min(1,cam.aspect+.25)+Math.sin(walked*5)*.008,-.19+Math.abs(Math.cos(walked*5))*.008+Math.sin(now/900)*.003,-.42);
+  held.updateMatrixWorld();held.localToWorld(torch.position.set(0,0,-.22)); // just past the lens, so it can't light its own body
+  ray.setFromCamera({x:px*.9,y:py*.9},cam);const hits=ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&!held.children.includes(h.object));
+  if(hits)beamAim.lerp(hits.point,Math.min(1,dt*10));
+  torch.target.position.copy(beamAim);held.lookAt(beamAim);held.rotateY(Math.PI);
+  spill.position.copy(cam.position);
+  torch.intensity=30*clamp(torch.position.distanceTo(beamAim)/3,.35,1.5)*(1+Math.sin(now/110)*.015+Math.sin(now/43)*.012);
+  // dust only shows inside the cone
+  dir.subVectors(beamAim,torch.position).normalize();
+  for(let i=0;i<N;i++){const j=i*3;dp[j+1]-=dt*.025;if(dp[j+1]<0)dp[j+1]=3.4;dp[j]+=Math.sin(now/2000+i)*dt*.02;
+    tmp.set(dp[j],dp[j+1],dp[j+2]).sub(torch.position);const d=tmp.length(),c=tmp.dot(dir)/d,b=c>.9&&d<5?(c-.9)*5*(1-d/5):0;dc[j]=b;dc[j+1]=b*.9;dc[j+2]=b*.7}
+  dg.attributes.position.needsUpdate=dg.attributes.color.needsUpdate=true;
+  fan.rotation.y+=dt*.5;
+  for(const c of clues)if(c.visible&&Math.hypot(c.position.x-pos.x,c.position.z-pos.z)<.55){c.visible=false;found++;score();sfx(3000,.25,.3);
+    note=found===clues.length?'All clues found. The room lights come on.':'Clue: '+c.userData.text;noteUntil=now+4500;if(found===clues.length)amb.intensity=1.5}
+  ray.setFromCamera({x:0,y:0},cam);near=pick();
+  if(!near){ray.setFromCamera({x:px,y:py},cam);near=pick()}
+  $('#act').style.display=near&&!open()?'block':'none';if(near)$('#act').textContent=`Open ${near.title}`;
+  $('#tip').textContent=now<noteUntil?note:on?'Drag to look. Get close to a file, point at it and open it.':'';
+  R.render(scene,cam);requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
