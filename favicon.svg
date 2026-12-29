@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Manav Case Files">
+  <rect width="64" height="64" rx="10" fill="#141210"/>
+  <path d="M10 18a4 4 0 0 1 4-4h14l5 6h17a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V18Z" fill="#e6d8b5" stroke="#d8b25a" stroke-width="2"/>
+  <path d="M10 24h44v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V24Z" fill="#d8c799"/>
+  <circle cx="31" cy="37" r="7.5" fill="none" stroke="#7a1f17" stroke-width="3"/>
+  <line x1="36.5" y1="42.5" x2="43" y2="49" stroke="#7a1f17" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="29" cy="35" r="2" fill="#e6d8b5" opacity=".7"/>
+</svg>

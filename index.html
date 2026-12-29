@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manav | Case Files</title>
+<meta name="description" content="Interactive noir-archive portfolio of Manav Dedakiya — 3rd-year Computer Engineering student at DDU building security tools, research prototypes, and full-stack apps.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manav | Case Files">
+<meta property="og:description" content="Interactive noir-archive portfolio of Manav Dedakiya — 3rd-year Computer Engineering student at DDU building security tools, research prototypes, and full-stack apps.">
+<meta property="og:image" content="shots/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Manav | Case Files">
+<meta name="twitter:description" content="Interactive noir-archive portfolio of Manav Dedakiya — 3rd-year Computer Engineering student at DDU building security tools, research prototypes, and full-stack apps.">
+<meta name="twitter:image" content="shots/og-card.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
 <link rel="stylesheet" href="ui.css">
 <style>
 body{background:#000}
@@ -12,36 +26,109 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh}
 #dark{position:fixed;left:-200px;top:-200px;width:400px;height:400px;pointer-events:none;will-change:transform;
  background:radial-gradient(circle closest-side,rgba(255,225,160,.1) 0,rgba(0,0,0,.15) 45%,rgba(0,0,0,.75) 75%,#000 100%);box-shadow:0 0 0 6000px #000}
 body.lit #dark{display:none}
-nav{position:fixed;top:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;font-size:13px}
-#label{position:fixed;z-index:2;display:none;background:none;border:0;color:#1c150a;font-weight:700;text-align:center;line-height:1.1;padding:0;overflow:hidden}
-#label:hover,#label:focus-visible{background:rgba(255,235,180,.25)}
-#hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;z-index:2;pointer-events:none;text-shadow:0 0 6px #000;padding:0 16px}
-#label{box-shadow:0 0 18px 4px rgba(255,215,130,.45)}
-#load{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
+#nav{position:fixed;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 20px);width:max-content;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;z-index:3;font-size:12.5px;padding:6px 8px;
+ background:rgba(10,8,5,.76);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(107,93,66,.55);box-shadow:0 6px 22px rgba(0,0,0,.6)}
+#nav button,#nav .btn{padding:.42em .68em;font-size:inherit;line-height:1.2;white-space:nowrap;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+#nav button:hover,#nav .btn:hover{background:#2a2216;border-color:#d8b25a;color:#f5ebd2}
+#nav button:focus-visible,#nav .btn:focus-visible,#label:focus-visible,#motion-dismiss:focus-visible{outline:2px solid #d8b25a;outline-offset:2px}
+#nav .nav-util{border-color:rgba(216,178,90,.42);color:#e8dcc0}
+#nav #lights[aria-pressed="true"]{border-color:#d8b25a;color:#d8b25a;background:rgba(42,34,22,.9)}
+#nav #mute[aria-pressed="true"]{border-color:#8a7a55;color:#a99c7c}
+#label{position:fixed;z-index:2;display:none;background:none;border:0;color:#1c150a;font-weight:700;text-align:center;line-height:1.1;padding:0;overflow:hidden;box-shadow:0 0 18px 4px rgba(255,215,130,.45)}
+#label:hover,#label:focus-visible{background:rgba(255,235,180,.28)}
+#hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;z-index:2;pointer-events:none;text-shadow:0 1px 8px #000,0 0 6px #000;padding:0 16px;font-size:13px;letter-spacing:.02em}
+#motion-note{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 12px;font-size:12.5px;line-height:1.4;
+ background:rgba(14,11,7,.92);color:#e8dcc0;border:1px solid #6b5d42;box-shadow:0 6px 20px rgba(0,0,0,.65)}
+#motion-note[hidden]{display:none}
+#motion-note a{color:#d8b25a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#motion-note a:focus-visible{outline:2px solid #d8b25a;outline-offset:2px}
+#motion-dismiss{padding:2px 7px;background:transparent;border:1px solid rgba(107,93,66,.65);color:#e8dcc0;line-height:1;font-size:14px}
+#progress{position:fixed;left:0;right:0;bottom:0;height:2px;background:rgba(42,34,22,.6);z-index:4;pointer-events:none}
+#progress-bar{height:100%;width:100%;background:#d8b25a;transform-origin:left center;transform:scaleX(0);will-change:transform}
+#load{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;z-index:9;padding:24px;transition:opacity .4s ease}
+#load.done{opacity:0;pointer-events:none}
+#load-text{font-family:"Special Elite","Courier Prime","Courier New",monospace;color:#e8dcc0;letter-spacing:.06em;font-size:15px}
+#load-track{width:min(280px,72vw);height:3px;background:#2a2216;overflow:hidden}
+#load-bar{height:100%;width:100%;background:#d8b25a;transform-origin:left center;transform:scaleX(0);transition:transform .16s ease}
 .seen::after{content:" \2713";color:#d8b25a}
+@media (max-width:640px){
+ #nav{top:8px;gap:5px;padding:5px 6px;font-size:11.5px;width:calc(100vw - 16px)}
+ #nav button,#nav .btn{padding:.38em .56em}
+ #hint{font-size:12px;bottom:14px}
+ #motion-note{bottom:44px;font-size:12px;width:calc(100vw - 20px);justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){
+ #load,#load-bar,#nav button,#nav .btn{transition:none}
+}
 </style>
 </head>
 <body>
-<div id="load">Opening the archive... 0%</div>
+<div id="load" role="status" aria-live="polite">
+  <div id="load-text">Opening the archive... 0%</div>
+  <div id="load-track" role="progressbar" aria-label="Archive loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="load-bar"></div></div>
+</div>
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="dark"></div>
-<nav id="nav"><button id="lights" aria-pressed="false">Lights</button></nav>
-<button id="label"></button>
+<nav id="nav" aria-label="Archive navigation"><button id="lights" type="button" aria-pressed="false">Lights</button></nav>
+<button id="label" type="button"></button>
+<div id="motion-note" role="note" hidden>
+  <span>Reduced motion is on — jump straight to <a href="quick.html">Quick view</a> for instant reading.</span>
+  <button id="motion-dismiss" type="button" aria-label="Dismiss reduced motion notice">&times;</button>
+</div>
 <div id="hint"></div>
+<div id="progress" aria-hidden="true"><div id="progress-bar"></div></div>
 <div id="track"></div>
 <script src="data.js"></script>
 <script src="ui.js"></script>
 <script>
 const N=100, W=1280, H=720;
 const cv=$('#c'), ctx=cv.getContext('2d'), label=$('#label'), hint=$('#hint'), dark=$('#dark');
+const loadEl=$('#load'), loadText=$('#load-text'), loadBar=$('#load-bar'), loadTrack=$('#load-track');
+const progressBar=$('#progress-bar');
+const calmQuery=matchMedia('(prefers-reduced-motion: reduce)');
+let calm=calmQuery.matches;
+if(calmQuery.addEventListener) calmQuery.addEventListener('change',e=>{calm=e.matches});
 // timeline per file: walk in, hold at shelf, walk back (shorter)
 const IN=1, HOLD=.6, OUT=.6, INTRO=.4, SEG=IN+HOLD+OUT, TOTAL=INTRO+SEG*FILES.length-OUT;
-const imgs={}; let started=false;
+const firstKey=FILES[0]?.key||'red';
+let firstLoaded=0, frame0Ready=false, loadDismissed=false, loadTimer=null;
+function updateLoadUI(){
+  if(loadDismissed) return;
+  const pct=Math.min(100,Math.round(firstLoaded/N*100));
+  if(loadText) loadText.textContent=`Opening the archive... ${pct}%`;
+  if(loadBar) loadBar.style.transform=`scaleX(${(pct/100).toFixed(3)})`;
+  if(loadTrack) loadTrack.setAttribute('aria-valuenow',String(pct));
+}
+function dismissLoad(){
+  if(loadDismissed) return;
+  loadDismissed=true; clearTimeout(loadTimer);
+  if(!loadEl) return;
+  if(calm){loadEl.remove();return}
+  loadEl.classList.add('done');
+  setTimeout(()=>loadEl.remove(),420);
+}
+function onFirstShelfSettle(i,ok){
+  if(loadDismissed) return;
+  firstLoaded=Math.min(N,firstLoaded+1);
+  if(i===0&&ok){
+    frame0Ready=true;
+    if(!loadTimer) loadTimer=setTimeout(dismissLoad,2500);
+  }else if(i===0&&!ok&&!loadTimer){
+    loadTimer=setTimeout(dismissLoad,2500);
+  }
+  updateLoadUI();
+  if((frame0Ready&&firstLoaded>=12)||firstLoaded>=N) dismissLoad();
+}
+const imgs={};
 function frame(key,i){
   const set=imgs[key]||(imgs[key]=[]);
-  if(!set[i]){const im=set[i]=new Image();
-    im.onload=()=>im.decode().catch(()=>{}).then(()=>{im.ready=true;if(!started){started=true;$('#load').remove()} redraw()});
-    im.src=`frames/${key}/${String(i+1).padStart(3,'0')}.webp`}
+  if(!set[i]){
+    const im=set[i]=new Image();
+    const settle=ok=>{if(key===firstKey&&!im._counted){im._counted=true;onFirstShelfSettle(i,ok)}};
+    im.onload=()=>im.decode().catch(()=>{}).then(()=>{im.ready=true;settle(true);redraw()});
+    im.onerror=()=>settle(false);
+    im.src=`frames/${key}/${String(i+1).padStart(3,'0')}.webp`;
+  }
   return set[i];
 }
 // load only the shelf in view and the next one
@@ -49,7 +136,7 @@ function loadShelf(n){const f=FILES[n]; if(f&&!f.asked){f.asked=true;for(let i=0
 function nearest(key,i){
   for(let d=0;d<N;d++) for(const j of [i-d,i+d]){const im=imgs[key]?.[j]; if(im?.ready) return im}
 }
-const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
+const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
 function state(){
   let t=scrollY/maxScroll()*TOTAL-INTRO;
   if(t<0) return {i:0,p:0,hold:false};
@@ -59,6 +146,8 @@ function state(){
   return {i,p:1-(t-IN-HOLD)/OUT,hold:false};
 }
 function draw(){
+  const ratio=Math.max(0,Math.min(1,scrollY/maxScroll()));
+  if(progressBar) progressBar.style.transform=`scaleX(${ratio.toFixed(4)})`;
   const {i,p,hold}=state(), f=FILES[i]; loadShelf(i); if(i||p>0) loadShelf(i+1);
   const want=Math.round(p*(N-1)); frame(f.key,want); const im=nearest(f.key,want);
   const vw=cv.clientWidth, vh=cv.clientHeight, d=Math.min(devicePixelRatio||1,1.5,Math.max(1,H/vh*1.5));
@@ -72,7 +161,7 @@ function draw(){
   if(hold){
     const [x,y,w,h]=f.label;
     Object.assign(label.style,{display:'block',left:ox+x*s+'px',top:oy+y*s+'px',width:w*s+'px',height:h*s+'px',fontSize:Math.max(9,w*s/10)+'px'});
-    label.textContent=f.title; label.dataset.i=i;
+    label.textContent=f.title; label.setAttribute('aria-label',`Open ${f.title}: ${f.sub}`); label.dataset.i=i;
     if(held!==i){held=i;tx=ox+(x+w/2)*s;ty=oy+(y+h/2)*s} // swing the torch to the file
   } else {held=-1;label.style.display='none'}
   goal=Math.min(vw,vh)*(hold?.55:.32);
@@ -80,8 +169,9 @@ function draw(){
 }
 let queued=false, held=-1, last='';
 const redraw=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
-addEventListener('scroll',redraw,{passive:true}); addEventListener('resize',redraw);
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('scroll',redraw,{passive:true});
+addEventListener('resize',()=>{last='';redraw()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))return});
 let tx=innerWidth/2, ty=innerHeight/2, cx=tx, cy=ty, radius=0, goal=200;
 function torch(e){const t=e.touches?e.touches[0]:e;tx=t.clientX;ty=t.clientY}
 let drawn='';
@@ -96,12 +186,38 @@ function say(t){if(t===said)return; said=t; clearInterval(typing); let n=0; if(c
   hint.textContent=''; typing=setInterval(()=>{hint.textContent=t.slice(0,++n);if(n>=t.length)clearInterval(typing)},28)}
 ['pointermove','pointerdown','touchstart','touchmove'].forEach(n=>addEventListener(n,torch,{passive:true}));
 label.onclick=()=>openFile(+label.dataset.i);
-FILES.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f.title;b.dataset.key=f.key;
-  b.onclick=()=>{scrollTo(0,(INTRO+i*SEG+IN+HOLD/2)/TOTAL*maxScroll());redraw()};$('#nav').append(b)});
+const nav=$('#nav');
+FILES.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='nav-file';b.textContent=f.title;b.dataset.key=f.key;
+  b.onclick=()=>{scrollTo(0,(INTRO+i*SEG+IN+HOLD/2)/TOTAL*maxScroll());redraw()};nav.append(b)});
 const ticks=()=>document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('seen',seen.has(b.dataset.key)));
-$('#nav').append(Object.assign(document.createElement('a'),{className:'btn',href:'explore.html',textContent:'Walk the room (3D)'}),Object.assign(document.createElement('a'),{className:'btn',href:'quick.html',textContent:'Quick view'}));
+const dossierBtn=document.createElement('button');
+dossierBtn.type='button'; dossierBtn.className='nav-util'; dossierBtn.textContent='Dossier';
+dossierBtn.onclick=()=>{if(typeof openDossier==='function')openDossier()};
+const evidenceBtn=document.createElement('button');
+evidenceBtn.type='button'; evidenceBtn.className='nav-util'; evidenceBtn.textContent='Evidence';
+evidenceBtn.onclick=()=>{if(typeof openEvidence==='function')openEvidence()};
+const muteBtn=document.createElement('button');
+muteBtn.type='button'; muteBtn.id='mute'; muteBtn.className='nav-util';
+function syncMute(){
+  const muted=typeof isMuted==='function'?!!isMuted():false;
+  muteBtn.setAttribute('aria-pressed',String(muted));
+  muteBtn.setAttribute('aria-label',muted?'Unmute sound effects':'Mute sound effects');
+  muteBtn.textContent=muted?'Muted':'Sound';
+}
+muteBtn.onclick=()=>{if(typeof setMuted==='function'&&typeof isMuted==='function')setMuted(!isMuted());syncMute()};
+addEventListener('mute',syncMute); syncMute();
+nav.append(
+  dossierBtn,
+  evidenceBtn,
+  muteBtn,
+  Object.assign(document.createElement('a'),{className:'btn nav-link',href:'explore.html',textContent:'Walk the room (3D)'}),
+  Object.assign(document.createElement('a'),{className:'btn nav-link',href:'quick.html',textContent:'Quick view'})
+);
+const motionNote=$('#motion-note');
+if(calm&&motionNote){motionNote.hidden=false;$('#motion-dismiss').onclick=()=>{motionNote.hidden=true}}
 addEventListener('seen',ticks); ticks(); draw();
-$('#lights').onclick=e=>e.target.setAttribute('aria-pressed',document.body.classList.toggle('lit'));
+$('#lights').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.toggle('lit')));
+if(typeof handleHashRoute==='function') handleHashRoute();
 </script>
 </body>
 </html>

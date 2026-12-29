@@ -1,31 +1,1309 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manav Dedakiya | Quick view</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manav Dedakiya — Quick Dossier &amp; Résumé View</title>
+<meta name="description" content="Recruiter-ready dossier of Manav Dedakiya — 3rd-year Computer Engineering student at DDU (2028) building security tools, research prototypes, and full-stack web apps.">
+<meta name="theme-color" content="#7a1f17">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manav Dedakiya — Security &amp; Full-Stack Dossier">
+<meta property="og:description" content="3rd-year Computer Engineering student at Dharmsinh Desai University (graduating 2028). Security tools, research prototypes, credentials, and full-stack systems.">
+<meta property="og:image" content="shots/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Manav Dedakiya — Security &amp; Full-Stack Dossier">
+<meta name="twitter:description" content="3rd-year Computer Engineering student at Dharmsinh Desai University (graduating 2028). Security tools, research prototypes, credentials, and full-stack systems.">
+<meta name="twitter:image" content="shots/og-card.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
 <style>
-body{max-width:760px;margin:auto;padding:24px;font:15px/1.55 system-ui,sans-serif;background:#f4eedd;color:#1c150a}
-h1{font-size:28px}h2{margin-top:28px;border-bottom:2px solid #7a1f17;font-size:19px}h3{font-size:16px;margin-top:16px}
-a{color:#7a1f17}ul{padding-left:20px}.bar{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
-@media print{.bar{display:none}body{background:#fff;padding:0;font-size:11px}}
+  :root {
+    --desk: #ece4cf;
+    --paper: #f7f2e4;
+    --paper-alt: #f0e8d4;
+    --ink: #1c150a;
+    --muted: #4c3f2b;
+    --rule: #c8ba9c;
+    --rule-strong: #8d7d5c;
+    --crimson: #7a1f17;
+    --crimson-soft: #f3e4e1;
+    --crimson-border: #b36b64;
+    --font-display: "Special Elite", "Courier Prime", Georgia, serif;
+    --font-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--desk);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: 28px 16px 48px;
+    font: 15px/1.6 var(--font-body);
+    color: var(--ink);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 20;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 14px;
+    font: 700 13px/1 var(--font-mono);
+    text-decoration: none;
+  }
+
+  .skip-link:focus-visible {
+    left: 16px;
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .print-only {
+    display: none;
+  }
+
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 2px 14px rgba(28, 21, 10, 0.08);
+    padding: 36px 42px 32px;
+  }
+
+  a {
+    color: var(--crimson);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+
+  a:hover {
+    color: #53130e;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+  }
+
+  /* Header */
+  .doc-header {
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .masthead-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+
+  .file-code {
+    font: 700 12px/1.2 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .availability-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--crimson);
+    background: var(--crimson-soft);
+    color: var(--crimson);
+    font: 700 11.5px/1.3 var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+
+  .availability-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--crimson);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font: 400 clamp(28px, 4.4vw, 38px)/1.12 var(--font-display);
+    letter-spacing: 0.015em;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    margin: 8px 0 0;
+    font-size: 15.5px;
+    color: var(--muted);
+    max-width: 68ch;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule-strong);
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    appearance: none;
+    padding: 7px 13px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 700 12.5px/1.2 var(--font-mono);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .action-btn:hover {
+    background: var(--paper-alt);
+    color: var(--ink);
+  }
+
+  .action-btn.primary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .action-btn.primary:hover {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: var(--paper);
+  }
+
+  .action-btn.accent {
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+
+  .action-btn.accent:hover {
+    background: var(--crimson);
+    color: var(--paper);
+  }
+
+  .action-btn[hidden] {
+    display: none;
+  }
+
+  /* Sections */
+  main {
+    display: block;
+  }
+
+  section {
+    margin-top: 28px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--crimson);
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 20px/1.2 var(--font-display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .section-meta {
+    font: 400 12px/1.2 var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* Dossier */
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 20px 28px;
+    padding-bottom: 18px;
+  }
+
+  .dossier-summary {
+    margin: 0 0 10px;
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+
+  .education-line {
+    margin: 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--crimson);
+    background: var(--paper-alt);
+    font: 700 12.5px/1.45 var(--font-mono);
+    color: var(--ink);
+  }
+
+  .sub-label {
+    margin: 0 0 8px;
+    font: 700 11.5px/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+
+  .focus-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .focus-list li {
+    margin-bottom: 5px;
+  }
+
+  /* Skills matrix */
+  .skills-matrix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--rule-strong);
+  }
+
+  .skill-group {
+    padding: 10px 14px 12px;
+    border-right: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    background: #fbf7ec;
+  }
+
+  .skill-group-name {
+    margin: 0 0 5px;
+    font: 700 11.5px/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--crimson);
+  }
+
+  .skill-items {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* Contacts */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    background: #fbf7ec;
+  }
+
+  .contact-label {
+    font: 700 11px/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .contact-value-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    font-size: 13.5px;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .copy-btn {
+    appearance: none;
+    padding: 3px 8px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 11px/1.2 var(--font-mono);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+
+  .copy-btn.copied {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Project Filters */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .filter-pill {
+    appearance: none;
+    padding: 5px 11px;
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink);
+    font: 700 12px/1.2 var(--font-mono);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .filter-pill:hover {
+    background: var(--paper-alt);
+    border-color: var(--ink);
+  }
+
+  .filter-pill[aria-pressed="true"] {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: var(--paper);
+  }
+
+  .filter-count {
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  /* Projects */
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .project-card {
+    padding: 16px 18px;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ink);
+    background: #fbf7ec;
+  }
+
+  .project-card[hidden] {
+    display: none;
+  }
+
+  .project-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .project-title {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .project-title a {
+    color: var(--ink);
+    text-decoration-color: var(--crimson-border);
+  }
+
+  .project-title a:hover {
+    color: var(--crimson);
+    text-decoration-color: var(--crimson);
+  }
+
+  .cat-chip {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid var(--rule-strong);
+    font: 700 10.5px/1.3 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--paper);
+    flex-shrink: 0;
+  }
+
+  .project-tag {
+    margin: 4px 0 8px;
+    font: 700 12px/1.35 var(--font-mono);
+    color: var(--crimson);
+  }
+
+  .project-body {
+    display: block;
+  }
+
+  .project-body.has-shot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 14px 18px;
+    align-items: start;
+  }
+
+  .project-about {
+    margin: 0 0 8px;
+    font-size: 14.25px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .project-points {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.75px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .project-points li {
+    margin-bottom: 3px;
+  }
+
+  .project-shot {
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--rule-strong);
+    background: #fff;
+  }
+
+  .project-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #e2dac6;
+  }
+
+  .project-shot figcaption {
+    margin-top: 4px;
+    padding: 0 2px;
+    font: 400 10.5px/1.3 var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .project-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 11px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .project-stack {
+    margin: 0;
+    font: 400 12px/1.45 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .project-stack strong {
+    color: var(--ink);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font: 700 12px/1.3 var(--font-mono);
+  }
+
+  /* Field Notes */
+  .notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .note-item {
+    padding: 13px 0;
+    border-bottom: 1px dashed var(--rule-strong);
+  }
+
+  .note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 14px;
+    margin-bottom: 4px;
+  }
+
+  .note-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .note-tag {
+    font: 700 11.5px/1.3 var(--font-mono);
+    color: var(--crimson);
+  }
+
+  .note-summary {
+    margin: 0;
+    font-size: 13.75px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  /* Credentials & Field Record */
+  .two-col-records {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 28px;
+    margin-top: 28px;
+  }
+
+  .two-col-records section {
+    margin-top: 0;
+  }
+
+  .record-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .record-item {
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .record-item:last-child {
+    border-bottom: 0;
+  }
+
+  .record-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .record-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .record-note {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .verifiable-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1.5px solid var(--crimson);
+    color: var(--crimson);
+    font: 700 9.5px/1.35 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Footer */
+  .doc-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-strong);
+    font: 400 12px/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .footer-nav {
+    display: flex;
+    gap: 14px;
+  }
+
+  /* Responsive */
+  @media (max-width: 740px) {
+    body {
+      padding: 0;
+      background: var(--paper);
+    }
+
+    .sheet {
+      border: 0;
+      box-shadow: none;
+      padding: 24px 18px 32px;
+    }
+
+    .dossier-grid,
+    .skills-matrix,
+    .contact-grid,
+    .two-col-records,
+    .project-body.has-shot {
+      grid-template-columns: 1fr;
+    }
+
+    .project-shot {
+      max-width: 320px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  /* Print Stylesheet — sharp recruiter-ready PDF */
+  @media print {
+    @page {
+      margin: 12mm 13mm;
+    }
+
+    html, body {
+      background: #fff !important;
+      color: #111 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 9.75pt;
+      line-height: 1.42;
+    }
+
+    .sheet {
+      max-width: none;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      background: #fff;
+    }
+
+    .skip-link,
+    .bar,
+    .filters,
+    .copy-btn,
+    .footer-nav,
+    .screen-only {
+      display: none !important;
+    }
+
+    a {
+      color: #111 !important;
+      text-decoration: none;
+    }
+
+    .doc-header {
+      padding-bottom: 10pt;
+      border-bottom: 1.5pt solid #111;
+    }
+
+    .availability-badge {
+      background: #fff;
+      border: 1pt solid #7a1f17;
+      color: #7a1f17;
+      font-size: 7.5pt;
+      padding: 2pt 6pt;
+    }
+
+    .availability-badge::before {
+      display: none;
+    }
+
+    h1 {
+      font-size: 20pt;
+    }
+
+    .subtitle {
+      font-size: 9.5pt;
+      color: #333;
+      margin-top: 3pt;
+    }
+
+    section {
+      margin-top: 14pt;
+    }
+
+    .section-head {
+      margin-bottom: 7pt;
+      padding-bottom: 2pt;
+      border-bottom: 1.2pt solid #7a1f17;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h2 {
+      font-size: 11.5pt;
+    }
+
+    h3 {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .dossier-grid {
+      gap: 10pt 16pt;
+      padding-bottom: 8pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .education-line {
+      background: #fff;
+      border: 0.75pt solid #bbb;
+      border-left: 2.5pt solid #7a1f17;
+      padding: 4pt 7pt;
+      font-size: 8.2pt;
+    }
+
+    .skill-group {
+      background: #fff;
+      padding: 5pt 8pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .contact-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6pt;
+    }
+
+    .contact-item {
+      background: #fff;
+      border: 0.75pt solid #bbb;
+      padding: 5pt 7pt;
+    }
+
+    /* Always print every project regardless of active filter */
+    .projects-list {
+      gap: 8pt;
+    }
+
+    .project-card,
+    .project-card[hidden] {
+      display: block !important;
+      background: #fff;
+      border: 0.75pt solid #bbb;
+      border-left: 2.5pt solid #111;
+      padding: 7pt 9pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .print-only {
+      display: inline !important;
+    }
+
+    .project-title {
+      font-size: 10.5pt;
+    }
+
+    .project-body.has-shot {
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 8pt 12pt;
+    }
+
+    .project-about,
+    .project-points,
+    .note-summary {
+      font-size: 8.9pt;
+      line-height: 1.38;
+    }
+
+    .project-tag,
+    .note-tag,
+    .project-stack {
+      font-size: 7.8pt;
+    }
+
+    .project-footer {
+      margin-top: 5pt;
+      padding-top: 4pt;
+    }
+
+    .project-shot figcaption {
+      font-size: 6.8pt;
+    }
+
+    .note-item {
+      padding: 6pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .two-col-records {
+      gap: 12pt 18pt;
+      margin-top: 14pt;
+    }
+
+    .record-item {
+      padding: 5pt 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .verifiable-badge {
+      font-size: 6.8pt;
+      padding: 1pt 4pt;
+    }
+
+    .doc-footer {
+      margin-top: 14pt;
+      padding-top: 6pt;
+      font-size: 7.8pt;
+      color: #444;
+    }
+  }
 </style>
 </head>
 <body>
-<h1>Manav Dedakiya</h1>
-<p>3rd-year Computer Engineering student, Dharmsinh Desai University (graduating 2028). Security and full-stack development.</p>
-<div class="bar"><a href="index.html">Back to the archive room</a><button onclick="print()">Save as PDF</button><a id="resume" hidden download>Download résumé</a></div>
-<main></main>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="sheet">
+  <header class="doc-header">
+    <div class="masthead-meta">
+      <span class="file-code" id="file-code"></span>
+      <span class="availability-badge" id="availability"></span>
+    </div>
+    <h1 id="headline">Manav Dedakiya</h1>
+    <p class="subtitle" id="subtitle">3rd-year Computer Engineering student, Dharmsinh Desai University (graduating 2028). Security engineering and full-stack development.</p>
+    <nav class="bar" aria-label="Primary actions">
+      <a class="action-btn" href="index.html">Back to archive room</a>
+      <a class="action-btn" href="explore.html">Walk 3D room</a>
+      <button class="action-btn primary" type="button" id="print-btn">Save as PDF</button>
+      <a class="action-btn accent" id="resume" hidden download>Download résumé</a>
+    </nav>
+  </header>
+
+  <main id="main-content"></main>
+
+  <footer class="doc-footer">
+    <span id="footer-meta"></span>
+    <div class="footer-nav">
+      <a href="index.html">Archive room</a>
+      <a href="explore.html">3D room</a>
+    </div>
+  </footer>
+</div>
+
+<div class="sr-only" id="live-status" aria-live="polite" aria-atomic="true"></div>
+
 <script src="data.js"></script>
 <script>
-const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e}, main=document.querySelector('main');
-const a=(t,u)=>{const e=el('a',t);e.href=u;return e};
-if(RESUME) Object.assign(document.getElementById('resume'),{href:RESUME,hidden:false});
-const file=k=>FILES.find(f=>f.key===k);
-const list=f=>{main.append(el('h2',f.title));const ul=el('ul');f.items.filter(x=>x.url||!x.hideIfNoUrl).forEach(x=>{const li=el('li');li.append(x.url?a(x.name,x.url):el('strong',x.name));if(x.note)li.append(' · '+x.note);ul.append(li)});main.append(ul)};
-list(file('blue'));
-main.append(el('h2','Projects'));
-PROJECTS.forEach(p=>{const h=el('h3');h.append(a(p.name,p.repo));main.append(h,el('p',p.about+' ('+p.stack+')'))});
-list(file('green'));list(file('yellow'));
+(() => {
+  'use strict';
+
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null && text !== '') node.textContent = String(text);
+    return node;
+  };
+
+  const safeUrl = (raw) => {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed) return '';
+    if (/^(https?:|mailto:)/i.test(trimmed)) return trimmed;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
+    return '';
+  };
+
+  const makeLink = (label, rawUrl, className) => {
+    const href = safeUrl(rawUrl);
+    if (!href) return make('span', className, label);
+    const link = make('a', className, label);
+    link.href = href;
+    if (/^https?:/i.test(href)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return link;
+  };
+
+  const announce = (msg) => {
+    const live = document.getElementById('live-status');
+    if (!live) return;
+    live.textContent = '';
+    setTimeout(() => { live.textContent = msg; }, 20);
+  };
+
+  const copyText = async (value) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    ta.remove();
+    return ok;
+  };
+
+  const findFile = (key) => FILES.find((f) => f.key === key);
+
+  // Header metadata & actions
+  document.getElementById('file-code').textContent = DOSSIER.code || 'SUBJECT FILE';
+  document.getElementById('availability').textContent = SITE.availability || DOSSIER.availability || '';
+  document.getElementById('headline').textContent = DOSSIER.headline || SITE.name;
+  document.getElementById('subtitle').textContent = `${SITE.role}. ${SITE.focus}.`;
+  document.getElementById('footer-meta').textContent = `${SITE.name} — ${SITE.role}`;
+
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  if (typeof RESUME === 'string' && RESUME.trim()) {
+    const resumeLink = document.getElementById('resume');
+    const href = safeUrl(RESUME);
+    if (href) {
+      resumeLink.href = href;
+      resumeLink.hidden = false;
+    }
+  }
+
+  const main = document.getElementById('main-content');
+
+  // 1. Subject Dossier & Skills Matrix
+  const dossierSec = make('section');
+  dossierSec.setAttribute('aria-labelledby', 'h-dossier');
+  const dossierHead = make('div', 'section-head');
+  const hDossier = make('h2', '', 'Subject Dossier');
+  hDossier.id = 'h-dossier';
+  dossierHead.append(hDossier, make('span', 'section-meta', 'Profile & Technical Matrix'));
+  dossierSec.append(dossierHead);
+
+  const dossierGrid = make('div', 'dossier-grid');
+  const bioCol = make('div');
+  bioCol.append(
+    make('p', 'dossier-summary', DOSSIER.summary),
+    make('p', 'education-line', DOSSIER.education)
+  );
+
+  const focusCol = make('div');
+  focusCol.append(make('p', 'sub-label', 'Current Focus'));
+  const focusUl = make('ul', 'focus-list');
+  (DOSSIER.focus || []).forEach((item) => focusUl.append(make('li', '', item)));
+  focusCol.append(focusUl);
+
+  dossierGrid.append(bioCol, focusCol);
+  dossierSec.append(dossierGrid);
+
+  const skillsGrid = make('div', 'skills-matrix');
+  skillsGrid.setAttribute('aria-label', 'Skills matrix');
+  (DOSSIER.skills || []).forEach((group) => {
+    const cell = make('div', 'skill-group');
+    cell.append(
+      make('h3', 'skill-group-name', group.group),
+      make('p', 'skill-items', (group.items || []).join(' · '))
+    );
+    skillsGrid.append(cell);
+  });
+  dossierSec.append(skillsGrid);
+  main.append(dossierSec);
+
+  // 2. Contacts (blue file) with Copy Email
+  const contactsFile = findFile('blue');
+  if (contactsFile) {
+    const contactSec = make('section');
+    contactSec.setAttribute('aria-labelledby', 'h-contacts');
+    const cHead = make('div', 'section-head');
+    const hContacts = make('h2', '', contactsFile.title);
+    hContacts.id = 'h-contacts';
+    cHead.append(hContacts, make('span', 'section-meta', contactsFile.sub));
+    contactSec.append(cHead);
+
+    const ul = make('ul', 'contact-grid');
+    contactsFile.items
+      .filter((item) => item.url || !item.hideIfNoUrl)
+      .forEach((item) => {
+        const li = make('li', 'contact-item');
+        li.append(make('span', 'contact-label', item.name));
+
+        const row = make('div', 'contact-value-row');
+        const display = item.note || item.url;
+        row.append(item.url ? makeLink(display, item.url, 'contact-link') : make('span', 'contact-link', display));
+
+        if (item.copyValue) {
+          const btn = make('button', 'copy-btn', 'Copy');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Copy ${item.name.toLowerCase()}: ${item.copyValue}`);
+          let resetTimer;
+          btn.addEventListener('click', async () => {
+            try {
+              const ok = await copyText(item.copyValue);
+              if (!ok) throw new Error('Copy unavailable');
+              btn.textContent = 'Copied';
+              btn.classList.add('copied');
+              announce(`${item.name} copied to clipboard`);
+            } catch (_) {
+              btn.textContent = 'Failed';
+              announce(`Could not copy ${item.name.toLowerCase()}`);
+            }
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+              btn.textContent = 'Copy';
+              btn.classList.remove('copied');
+            }, 1800);
+          });
+          row.append(btn);
+        }
+
+        li.append(row);
+        ul.append(li);
+      });
+
+    contactSec.append(ul);
+    main.append(contactSec);
+  }
+
+  // 3. Full Projects Section with Category Filters
+  const projSec = make('section');
+  projSec.setAttribute('aria-labelledby', 'h-projects');
+  const pHead = make('div', 'section-head');
+  const hProjects = make('h2', '', 'Projects');
+  hProjects.id = 'h-projects';
+  const countMeta = make('span', 'section-meta screen-only', `${PROJECTS.length} case files`);
+  const printCountMeta = make('span', 'section-meta print-only', `${PROJECTS.length} case files`);
+  pHead.append(hProjects, countMeta, printCountMeta);
+  projSec.append(pHead);
+
+  const categories = Array.isArray(PROJECT_CATEGORIES) && PROJECT_CATEGORIES.length
+    ? PROJECT_CATEGORIES
+    : ['All'];
+  const counts = {};
+  categories.forEach((cat) => {
+    counts[cat] = cat === 'All'
+      ? PROJECTS.length
+      : PROJECTS.filter((p) => p.category === cat).length;
+  });
+
+  const filtersBar = make('div', 'filters');
+  filtersBar.setAttribute('role', 'group');
+  filtersBar.setAttribute('aria-label', 'Filter projects by category');
+
+  const listWrap = make('div', 'projects-list');
+  const cards = [];
+
+  PROJECTS.forEach((p) => {
+    const card = make('article', 'project-card');
+    card.dataset.category = p.category || '';
+
+    const head = make('div', 'project-header');
+    const title = make('h3', 'project-title');
+    title.append(p.repo ? makeLink(p.name, p.repo) : make('span', '', p.name));
+    head.append(title);
+    if (p.category) head.append(make('span', 'cat-chip', p.category));
+    card.append(head);
+
+    if (p.tag) card.append(make('p', 'project-tag', p.tag));
+
+    const hasShot = Boolean(p.shot && safeUrl(p.shot));
+    const body = make('div', hasShot ? 'project-body has-shot' : 'project-body');
+    const textCol = make('div');
+    if (p.about) textCol.append(make('p', 'project-about', p.about));
+
+    if (Array.isArray(p.points) && p.points.length) {
+      const pts = make('ul', 'project-points');
+      p.points.forEach((pt) => pts.append(make('li', '', pt)));
+      textCol.append(pts);
+    }
+    body.append(textCol);
+
+    if (hasShot) {
+      const fig = make('figure', 'project-shot');
+      const img = document.createElement('img');
+      img.src = safeUrl(p.shot);
+      img.alt = p.caption ? `${p.name} screenshot — ${p.caption}` : `${p.name} screenshot`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      fig.append(img);
+      if (p.caption) fig.append(make('figcaption', '', p.caption));
+      body.append(fig);
+    }
+
+    card.append(body);
+
+    const footer = make('div', 'project-footer');
+    const stackP = make('p', 'project-stack');
+    stackP.append(make('strong', '', 'Stack: '), p.stack || '—');
+    footer.append(stackP);
+
+    const linksDiv = make('div', 'project-links');
+    if (p.demo && safeUrl(p.demo)) linksDiv.append(makeLink('Live demo', p.demo));
+    if (p.video && safeUrl(p.video)) linksDiv.append(makeLink('Watch demo', p.video));
+    if (p.repo && safeUrl(p.repo)) linksDiv.append(makeLink('Repository', p.repo));
+    if (linksDiv.childNodes.length) footer.append(linksDiv);
+
+    card.append(footer);
+    listWrap.append(card);
+    cards.push(card);
+  });
+
+  const applyFilter = (activeCat) => {
+    let visible = 0;
+    cards.forEach((card) => {
+      const show = activeCat === 'All' || card.dataset.category === activeCat;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    filtersBar.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.category === activeCat));
+    });
+    countMeta.textContent = activeCat === 'All'
+      ? `${PROJECTS.length} case files`
+      : `${visible} of ${PROJECTS.length} shown (${activeCat})`;
+    announce(`Showing ${visible} ${activeCat === 'All' ? '' : activeCat + ' '}projects`);
+  };
+
+  categories.forEach((cat) => {
+    const pill = make('button', 'filter-pill');
+    pill.type = 'button';
+    pill.dataset.category = cat;
+    pill.setAttribute('aria-pressed', String(cat === 'All'));
+    pill.append(cat + ' ', make('span', 'filter-count', `(${counts[cat]})`));
+    pill.addEventListener('click', () => applyFilter(cat));
+    filtersBar.append(pill);
+  });
+
+  projSec.append(filtersBar, listWrap);
+  main.append(projSec);
+
+  // 4. Field Notes (LAB_NOTES)
+  if (Array.isArray(LAB_NOTES) && LAB_NOTES.length) {
+    const notesSec = make('section');
+    notesSec.setAttribute('aria-labelledby', 'h-notes');
+    const nHead = make('div', 'section-head');
+    const hNotes = make('h2', '', 'Field Notes');
+    hNotes.id = 'h-notes';
+    nHead.append(hNotes, make('span', 'section-meta', 'Benchmarks & Engineering Takeaways'));
+    notesSec.append(nHead);
+
+    const notesList = make('div', 'notes-list');
+    LAB_NOTES.forEach((note) => {
+      const article = make('article', 'note-item');
+      article.id = note.id || '';
+      const head = make('div', 'note-head');
+      const title = make('h3', 'note-title');
+      title.append(note.url ? makeLink(note.title, note.url) : make('span', '', note.title));
+      head.append(title);
+      if (note.tag) head.append(make('span', 'note-tag', note.tag));
+      article.append(head);
+      if (note.summary) article.append(make('p', 'note-summary', note.summary));
+      notesList.append(article);
+    });
+
+    notesSec.append(notesList);
+    main.append(notesSec);
+  }
+
+  // 5. Credentials (green) & Field Record (yellow)
+  const buildRecordSection = (file, headingId) => {
+    const sec = make('section');
+    sec.setAttribute('aria-labelledby', headingId);
+    const head = make('div', 'section-head');
+    const h = make('h2', '', file.title);
+    h.id = headingId;
+    head.append(h, make('span', 'section-meta', file.sub));
+    sec.append(head);
+
+    const ul = make('ul', 'record-list');
+    file.items
+      .filter((item) => item.url || !item.hideIfNoUrl)
+      .forEach((item) => {
+        const li = make('li', 'record-item');
+        const top = make('div', 'record-top');
+        const nameWrap = make('span', 'record-name');
+        nameWrap.append(item.url ? makeLink(item.name, item.url) : make('span', '', item.name));
+        top.append(nameWrap);
+        if (item.stamp) top.append(make('span', 'verifiable-badge', 'VERIFIABLE'));
+        li.append(top);
+        if (item.note) li.append(make('p', 'record-note', item.note));
+        ul.append(li);
+      });
+
+    sec.append(ul);
+    return sec;
+  };
+
+  const twoCol = make('div', 'two-col-records');
+  const greenFile = findFile('green');
+  const yellowFile = findFile('yellow');
+  if (greenFile) twoCol.append(buildRecordSection(greenFile, 'h-credentials'));
+  if (yellowFile) twoCol.append(buildRecordSection(yellowFile, 'h-field-record'));
+  if (twoCol.childNodes.length) main.append(twoCol);
+})();
 </script>
 </body>
 </html>

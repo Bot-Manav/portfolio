@@ -1,26 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Manav | Walk the archive</title>
+<meta name="description" content="Explore Manav Dedakiya's interactive 3D noir archive room with a torch. Find 4 case files, 5 clues, the evidence board, and the subject dossier.">
+<meta name="theme-color" content="#0a0806">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Manav | Walk the archive">
+<meta property="og:description" content="Interactive 3D noir archive room. Search by torchlight for 4 case files and 5 hidden clues.">
+<meta property="og:image" content="shots/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Manav | Walk the archive">
+<meta name="twitter:description" content="Interactive 3D noir archive room. Search by torchlight for 4 case files and 5 hidden clues.">
+<meta name="twitter:image" content="shots/og-card.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap">
 <link rel="stylesheet" href="ui.css">
 <style>
 body{background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
 canvas{display:block;touch-action:none;cursor:grab}
-header{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;font-size:13px;text-shadow:0 0 6px #000}
-#tip{position:fixed;bottom:14px;left:0;right:0;text-align:center;padding:0 14px;text-shadow:0 0 6px #000;pointer-events:none;font-size:13px}
-#act{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap}
-#stick{position:fixed;left:22px;bottom:56px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(232,220,192,.35);display:none;touch-action:none}
+canvas:active{cursor:grabbing}
+header{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;font-size:13px;text-shadow:0 0 6px #000;z-index:3;pointer-events:none}
+header>*{pointer-events:auto}
+.hud-group{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.hud-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1;padding:.52em .72em;white-space:nowrap;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hud-btn[aria-pressed="true"]{border-color:#d8b25a;background:rgba(42,34,22,.88);color:#f3e5c0}
+.hud-btn svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#score{font-variant-numeric:tabular-nums}
+#tip{position:fixed;bottom:14px;left:0;right:0;text-align:center;padding:0 14px;text-shadow:0 0 8px #000,0 1px 2px #000;pointer-events:none;font-size:13px;z-index:2;letter-spacing:.01em}
+#act{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;z-index:3;border-color:#d8b25a;background:rgba(16,12,8,.88);box-shadow:0 6px 24px rgba(0,0,0,.65);letter-spacing:.03em}
+#act:hover,#act:focus-visible{background:#2e2416}
+#stick{position:fixed;left:22px;bottom:56px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(232,220,192,.35);display:none;touch-action:none;z-index:3}
 #stick i{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:rgba(232,220,192,.4)}
 @media (pointer:coarse){#stick{display:block}#tip{font-size:12px}}
-#enter{position:fixed;inset:0;background:radial-gradient(circle,#15100a,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;z-index:5}
-#enter h1{letter-spacing:.2em}
+@media (max-width:600px){header{top:8px;left:8px;right:8px;gap:6px}.hud-btn,.btn{font-size:11px;padding:.45em .6em}}
+#enter{position:fixed;inset:0;background:radial-gradient(circle,#17110a,#000 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;z-index:5}
+#enter h1{font-family:"Special Elite","Courier Prime",monospace;font-weight:400;font-size:clamp(28px,5vw,42px);letter-spacing:.22em;color:#efe2c2}
+#enter p{max-width:44ch;line-height:1.6;color:#d6c8a8;font-size:14px}
+#start{border-color:#d8b25a;color:#f3e5c0;padding:.7em 1.4em;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+#exitDlg .exit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#exitDlg .exit-actions a,#exitDlg .exit-actions button{margin:0;display:inline-flex;align-items:center;justify-content:center;padding:.6em .95em;font-size:13px;text-decoration:none;border:1px solid #1c150a}
+#exitDlg .exit-actions a{background:#7a1f17;color:#f5ebd4;border-color:#7a1f17;font-weight:700}
+#exitDlg .exit-actions a:hover,#exitDlg .exit-actions a:focus-visible{background:#5f1610;outline:2px solid #1c150a;outline-offset:2px}
+#exitDlg .exit-actions a.alt{background:transparent;color:#1c150a;border-color:#6b5d42}
+#exitDlg .exit-actions a.alt:hover,#exitDlg .exit-actions a.alt:focus-visible{background:#d8c799}
+#exitDlg .exit-actions button{background:#1c150a;color:#e8dcc0}
 </style>
 </head>
 <body>
-<header><a class="btn" href="index.html">&larr; Scroll version</a><span id="score"></span></header>
-<button id="act"></button><div id="stick"><i></i></div><div id="tip" aria-live="polite"></div>
-<div id="enter"><h1>THE ARCHIVE</h1><p>Drag to look around. Walk with WASD or arrows (on a phone, use the stick).<br>Your torch follows the pointer. Find 4 files and 5 clues.</p><button id="start">Switch on the torch</button></div>
+<header>
+  <a class="btn hud-btn" href="index.html">&larr; Scroll version</a>
+  <div class="hud-group" role="toolbar" aria-label="Archive room controls">
+    <button id="score" class="hud-btn" type="button" title="View progress and clues (C)"></button>
+    <button id="hint" class="hud-btn" type="button" title="Pulse nearest unfound clue or file (H)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+      <span>Hint</span>
+    </button>
+    <button id="muteBtn" class="hud-btn" type="button" aria-pressed="false" title="Toggle sound (M)">
+      <svg id="muteIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+      <span id="muteLabel">Sound</span>
+    </button>
+    <button id="lightsBtn" class="hud-btn" type="button" aria-pressed="false" title="Toggle room lights (L)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+      <span id="lightsLabel">Lights</span>
+    </button>
+  </div>
+</header>
+<button id="act" type="button"></button>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="tip" aria-live="polite"></div>
+<div id="enter">
+  <h1>THE ARCHIVE</h1>
+  <p>Drag to look around. Walk with WASD or arrows (on a phone, use the stick).<br>Your torch follows the pointer. Find 4 files and 5 clues, or inspect the board, typewriter, and door.</p>
+  <button id="start" type="button">Switch on the torch</button>
+</div>
+<dialog id="exitDlg" aria-label="Exit Archive">
+  <h2>Exit Archive</h2>
+  <p>Leaving the room? Switch back to the dossier scroll or open the concise quick-view page.</p>
+  <div class="exit-actions">
+    <a href="index.html">Scroll version (index.html)</a>
+    <a class="alt" href="quick.html">Quick view (quick.html)</a>
+    <form method="dialog"><button type="submit">Stay in room</button></form>
+  </div>
+</dialog>
 <script src="data.js"></script><script src="ui.js"></script><script src="three.min.js"></script><script src="textures.js"></script>
 <script>
 const LOW=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4;
@@ -97,8 +162,12 @@ const carton=(x,y,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.ro
 carton(-4.2,3.1,-1.1,.1);carton(-4.2,3.1,-.3,-.08);
 const loose=[[-2.9,1.6],[2.4,2.4],[2.6,-1.6]].map(([x,z])=>carton(x,0,z,rnd(0,3)));
 // ---- the four case files, using the covers from the artwork
-const spots={red:{p:V(-4.12,1.66,-.6),ry:Math.PI/2,w:.47,h:.58},green:{p:V(4.08,.46,.2),ry:-Math.PI/2,w:.42,h:.5},
-  yellow:{p:V(-1.2,2.71,-3.8),ry:0,w:.42,h:.52},blue:{p:V(3.55,1.39,-3.74),ry:0,w:.42,h:.52}};
+const spots={
+  red:{p:V(-4.12,1.66,-.6),ry:Math.PI/2,w:.47,h:.58,area:'the left bookshelf',normal:V(1,0,0)},
+  green:{p:V(4.08,.46,.2),ry:-Math.PI/2,w:.42,h:.5,area:'the right steel rack',normal:V(-1,0,0)},
+  yellow:{p:V(-1.2,2.71,-3.8),ry:0,w:.42,h:.52,area:'the high shelf above the desk',normal:V(0,0,1)},
+  blue:{p:V(3.55,1.39,-3.74),ry:0,w:.42,h:.52,area:'the corner shelf by the door',normal:V(0,0,1)}
+};
 const files=FILES.map((f,i)=>{const s=spots[f.key], cv=document.createElement('canvas'), tex=new THREE.CanvasTexture(cv), im=new Image();
   cv.width=320;cv.height=396;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   im.onload=()=>{const g=cv.getContext('2d');g.drawImage(im,0,0,320,396);
@@ -107,11 +176,37 @@ const files=FILES.map((f,i)=>{const s=spots[f.key], cv=document.createElement('c
   im.src=TEX[f.key];
   const side=std({map:T(f.key),color:'#666'}), front=std({map:tex,emissive:'#fff',emissiveMap:tex,emissiveIntensity:.04,roughness:.6});
   const m=mesh(new THREE.BoxGeometry(s.w,s.h,.11),[side,side,side,side,front,side],s.p.x,s.p.y,s.p.z);m.rotation.y=s.ry;
-  return {i,key:f.key,title:f.title,mesh:m}});
-// clues
-const clues=[['Holds a Cisco Ethical Hacker badge.',-3,2.6],['Takes part in public HackerOne programs.',3.2,3],['Knock-Knock checks privacy policies against real requests.',1.6,-2.6],
-  ['DKS was fuzzed 1.5 million times with Atheris.',-3.3,-2],['Studying Computer Engineering at DDU, class of 2028.',.6,.4]].map(([text,x,z])=>{
+  return {kind:'file',i,key:f.key,title:f.title,label:`Open ${f.title}`,area:s.area,normal:s.normal,mesh:m,maxDist:3.4,open:()=>openFile(i)}});
+// ---- interactive room props (separate hit-boxes so static geometry stays merged & fast)
+const exitDlg=$('#exitDlg');
+const openExit=()=>{clear();if(!exitDlg.open)exitDlg.showModal()};
+const props=[
+  {kind:'prop',id:'corkboard',label:'Inspect Evidence Board',maxDist:3.6,
+    box:new THREE.Box3(V(-1.925,1.295,-4.0),V(-.475,2.265,-3.91)),
+    open:()=>openEvidence()},
+  {kind:'prop',id:'typewriter',label:'Read Subject Dossier',maxDist:3.4,
+    box:new THREE.Box3(V(-1.425,.86,-3.74),V(-.875,1.22,-3.3)),
+    open:()=>openDossier()},
+  {kind:'prop',id:'door',label:'Exit Archive',maxDist:3.8,
+    box:new THREE.Box3(V(1.075,0,-4.0),V(2.225,2.7,-3.88)),
+    open:()=>openExit()}
+];
+// ---- clues sourced directly from data.js (CLUES)
+const clues=CLUES.map(([text,x,z])=>{
   const o=box(.22,.006,.3,std({color:'#efe4c2',emissive:'#d8b25a',emissiveIntensity:.12}),x,.008,z);o.rotation.y=rnd(0,3);o.userData={text};return o});
+const getClueState=()=>CLUES.map((c,idx)=>({text:c[0],found:!clues[idx].visible}));
+// ---- hint beacon (briefly pulses a warm brass ring near the closest unfound clue or unseen file)
+const beacon=new THREE.Group(); beacon.visible=false; scene.add(beacon);
+const beaconRingMat=new THREE.MeshBasicMaterial({color:'#f2c15a',transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+const beaconRing=new THREE.Mesh(new THREE.RingGeometry(.19,.27,32),beaconRingMat);
+const beaconHaloMat=new THREE.MeshBasicMaterial({color:'#ffd378',transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+const beaconHalo=new THREE.Mesh(new THREE.RingGeometry(.31,.345,32),beaconHaloMat);
+const beaconColMat=new THREE.MeshBasicMaterial({color:'#e8b24c',transparent:true,opacity:0,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+const beaconCol=new THREE.Mesh(new THREE.CylinderGeometry(.012,.08,.95,12,1,true),beaconColMat);
+beaconCol.position.y=.48;
+const beaconLight=new THREE.PointLight('#ffca66',0,4.5,2);
+beacon.add(beaconRing,beaconHalo,beaconCol,beaconLight);
+let beaconUntil=0, beaconMode='floor';
 // ---- light: a dark room and a real torch
 const amb=new THREE.HemisphereLight('#7f8aa8','#1a1208',.2);scene.add(amb);
 const cookie=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
@@ -132,7 +227,7 @@ dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('col
 scene.add(new THREE.Points(dg,new THREE.PointsMaterial({size:.011,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
 
 // ---- merge everything that never moves into one mesh per material, keeping boxes for ray tests
-const moving=new Set([fan,held,...loose,...files.map(f=>f.mesh),...clues]), statics=[], blockers=[];
+const moving=new Set([fan,held,beacon,...loose,...files.map(f=>f.mesh),...clues]), statics=[], blockers=[];
 scene.updateMatrixWorld(true);
 (function walk(o){if(moving.has(o))return; if(o.isMesh)statics.push(o); [...o.children].forEach(walk)})(scene);
 const buckets=new Map();
@@ -152,47 +247,106 @@ for(const [m,b] of buckets){const g=new THREE.BufferGeometry();
   const o=new THREE.Mesh(g,m);o.castShadow=b.shadow;o.receiveShadow=true;o.matrixAutoUpdate=false;scene.add(o)}
 // ray tests against simple boxes are far cheaper than against every triangle
 const room=new THREE.Box3(V(-4.5,0,-4),V(4.5,3.6,4)), hitPoint=V(), movingBox=new THREE.Box3();
-function cast(){ // nearest thing along the ray: {point, distance, file}
-  let best=Infinity, file=null; const at=V();
-  const test=(bx,f)=>{if(ray.ray.intersectBox(bx,hitPoint)&&!bx.containsPoint(ray.ray.origin)){const d=ray.ray.origin.distanceTo(hitPoint);if(d<best){best=d;file=f;at.copy(hitPoint)}}};
+function cast(){ // nearest thing along the ray: {point, distance, target}
+  let best=Infinity, target=null; const at=V();
+  const test=(bx,t)=>{if(ray.ray.intersectBox(bx,hitPoint)&&!bx.containsPoint(ray.ray.origin)){const d=ray.ray.origin.distanceTo(hitPoint);if(d<best){best=d;target=t;at.copy(hitPoint)}}};
   for(const b of blockers)if(b.max.x-b.min.x<8&&b.max.z-b.min.z<7)test(b,null);
   for(const o of loose)test(movingBox.setFromObject(o),null);
+  for(const p of props)test(p.box,p);
   for(const f of files)test(f.box||(f.box=new THREE.Box3().setFromObject(f.mesh)),f);
   if(best===Infinity){ // walls, floor, ceiling: where the ray leaves the room
     const o=ray.ray.origin,d=ray.ray.direction; let t=Infinity;
     for(const k of ['x','y','z'])if(d[k])t=Math.min(t,((d[k]>0?room.max[k]:room.min[k])-o[k])/d[k]);
     best=t; ray.ray.at(t,at)}
-  return {point:at,distance:best,file}}
-// ---- input
+  return {point:at,distance:best,target}}
+// ---- state & helpers
 let yaw=0,pitch=-.05,px=0,py=0,on=false,drag=null,stick={x:0,y:0},near=null,found=0,note='',noteUntil=0,walked=0,stride=0;
-const pos=V(0,1.62,2.9), keys={}, ray=new THREE.Raycaster(), open=()=>document.querySelector('dialog[open]');
+let lightsOn=false, autoLit=false, caseClosedShown=false, pendingCaseClosed=false, closeTimer=0;
+const pos=V(0,1.62,2.9), keys={}, ray=new THREE.Raycaster();
+const open=()=>Boolean(document.querySelector('dialog[open]'));
 const clear=()=>{for(const k in keys)keys[k]=false;stick.x=stick.y=0;drag=null};
-addEventListener('keydown',e=>{if(open()||!on)return;const k=e.key.toLowerCase();keys[k]=true;if(k.startsWith('arrow'))e.preventDefault();if((k==='e'||k==='enter')&&near){e.preventDefault();clear();openFile(near.i)}});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',clear);
+const showNote=(msg,ms=4000)=>{note=msg;noteUntil=performance.now()+ms};
+const setLights=(state)=>{lightsOn=!!state;amb.intensity=lightsOn?1.5:.2;const b=$('#lightsBtn');b.setAttribute('aria-pressed',String(lightsOn));$('#lightsLabel').textContent=lightsOn?'Lights on':'Lights'};
+const muted=()=>typeof isMuted==='function'&&isMuted();
+const syncMute=()=>{const m=muted(), b=$('#muteBtn');b.setAttribute('aria-pressed',String(m));$('#muteLabel').textContent=m?'Muted':'Sound';
+  $('#muteIcon').innerHTML=m?'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>':'<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'};
+const allDone=()=>found===clues.length&&files.every(f=>seen.has(f.key));
+function scheduleCaseClosed(){
+  if(caseClosedShown||!allDone())return;
+  pendingCaseClosed=true;
+  if(closeTimer)clearTimeout(closeTimer);
+  if(!open())closeTimer=setTimeout(()=>{closeTimer=0;if(pendingCaseClosed&&!caseClosedShown&&!open()){caseClosedShown=true;pendingCaseClosed=false;clear();if(typeof openCaseClosed==='function')openCaseClosed(getClueState())}},800);
+}
+function relativeDir(tx,tz){
+  const dx=tx-pos.x, dz=tz-pos.z, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
+  const fwd=dx*fx+dz*fz, right=dx*rx+dz*rz;
+  if(Math.abs(right)>Math.abs(fwd)*1.1)return right>0?'to your right':'to your left';
+  return fwd>=0?'ahead':'behind you';
+}
+function triggerHint(){
+  if(!on||open())return;
+  let best=null, bestDist=Infinity;
+  for(const c of clues)if(c.visible){const d=Math.hypot(c.position.x-pos.x,c.position.z-pos.z);if(d<bestDist){bestDist=d;best={kind:'clue',pos:V(c.position.x,.02,c.position.z),area:'the floor'}}}
+  for(const f of files)if(!seen.has(f.key)){const d=Math.hypot(f.mesh.position.x-pos.x,f.mesh.position.z-pos.z);if(d<bestDist){bestDist=d;best={kind:'file',file:f,pos:f.mesh.position.clone().addScaledVector(f.normal,.09),area:f.area}}}
+  if(!best){showNote('All files and clues are found.',3200);return}
+  beacon.position.copy(best.pos);
+  if(best.kind==='clue'){beaconMode='floor';beaconRing.rotation.set(-Math.PI/2,0,0);beaconHalo.rotation.set(-Math.PI/2,0,0);beaconCol.visible=true;beaconLight.position.set(0,.35,0)}
+  else{beaconMode='file';beaconRing.rotation.set(0,best.file.mesh.rotation.y,0);beaconHalo.rotation.set(0,best.file.mesh.rotation.y,0);beaconCol.visible=false;beaconLight.position.copy(best.file.normal).multiplyScalar(.22)}
+  beacon.visible=true;beaconUntil=performance.now()+3600;
+  sfx(1850,.18,.2);
+  showNote(`Pulse active: check ${best.area} ${relativeDir(best.pos.x,best.pos.z)}.`,3800);
+}
+// ---- sound: torch click, footsteps, clue chime, hint pulse (all respect shared mute state)
+let ac;
+function sfx(freq,len,vol){if(!ac||muted())return;if(ac.state==='suspended')ac.resume().catch(()=>{});const n=Math.max(1,Math.floor(ac.sampleRate*len)),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
+// ---- input
+addEventListener('keydown',e=>{
+  if(open()||!on)return;
+  const k=e.key.toLowerCase();
+  keys[k]=true;
+  if(k.startsWith('arrow'))e.preventDefault();
+  if(!e.repeat){
+    if((k==='e'||k==='enter')&&near){e.preventDefault();clear();near.open()}
+    else if(k==='c'){e.preventDefault();clear();if(typeof openCaseClosed==='function')openCaseClosed(getClueState())}
+    else if(k==='h'){e.preventDefault();triggerHint()}
+    else if(k==='m'){e.preventDefault();if(typeof setMuted==='function')setMuted(!muted())}
+    else if(k==='l'){e.preventDefault();setLights(!lightsOn)}
+  }
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',clear);
+document.addEventListener('close',()=>{clear();if(pendingCaseClosed&&!caseClosedShown)scheduleCaseClosed()},true);
 window.R=R;
 const view=R.domElement, aimAt=e=>{px=e.clientX/innerWidth*2-1;py=-(e.clientY/innerHeight)*2+1};
-view.addEventListener('pointerdown',e=>{aimAt(e);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};el.setPointerCapture(e.pointerId)});
+view.addEventListener('pointerdown',e=>{aimAt(e);drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};try{view.setPointerCapture(e.pointerId)}catch(_){}});
 view.addEventListener('pointermove',e=>{aimAt(e);if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
   yaw+=dx*.0045;pitch=clamp(pitch+dy*.0035,-1.1,.9)}});
-view.addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId&&drag.moved<8){ray.setFromCamera({x:px,y:py},cam);const f=pick();if(f){clear();openFile(f.i)}}drag=null});
+view.addEventListener('pointerup',e=>{if(on&&!open()&&drag&&drag.id===e.pointerId&&drag.moved<8){ray.setFromCamera({x:px,y:py},cam);const t=pick();if(t){clear();t.open()}}drag=null});
 view.addEventListener('pointercancel',()=>drag=null);
 const st=$('#stick'), knob=st.firstElementChild;
 function move(e){const r=st.getBoundingClientRect();let x=(e.clientX-r.left-52)/40,y=(e.clientY-r.top-52)/40;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*30}px,${y*30}px)`}
 st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);move(e)});st.addEventListener('pointermove',e=>{if(st.hasPointerCapture(e.pointerId))move(e)});
 ['pointerup','pointercancel'].forEach(n=>st.addEventListener(n,()=>{stick.x=stick.y=0;knob.style.transform=''}));
-// first file along the ray, if close enough and not hidden behind furniture
-function pick(){const h=cast();return h.file&&h.distance<3.4?h.file:null}
-// ---- sound: torch click and footsteps, made in code
-let ac;
-function sfx(freq,len,vol){if(!ac)return;const n=ac.sampleRate*len,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);
-  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
-  f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
-$('#start').onclick=()=>{try{ac=new AudioContext()}catch(e){}sfx(5000,.05,.5);on=true;$('#enter').remove()};
-$('#act').onclick=()=>{if(near){clear();openFile(near.i)}};
+// first interactive file/prop along the ray, if close enough and not hidden behind furniture
+function pick(){const h=cast();return h.target&&h.distance<(h.target.maxDist||3.4)?h.target:null}
+// ---- HUD buttons
+$('#start').onclick=()=>{try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}sfx(5000,.05,.5);on=true;$('#enter').remove()};
+$('#act').onclick=()=>{if(near&&!open()){clear();near.open()}};
+$('#score').onclick=()=>{clear();if(typeof openCaseClosed==='function')openCaseClosed(getClueState())};
+$('#hint').onclick=()=>triggerHint();
+$('#muteBtn').onclick=()=>{if(typeof setMuted==='function')setMuted(!muted())};
+$('#lightsBtn').onclick=()=>setLights(!lightsOn);
+addEventListener('mute',syncMute);
+syncMute();
+setLights(false);
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
-const score=()=>$('#score').textContent=`Files ${files.filter(f=>seen.has(f.key)).length}/4 · Clues ${found}/${clues.length}`;
-addEventListener('seen',score);score();
+const score=()=>$('#score').textContent=`Files ${files.filter(f=>seen.has(f.key)).length}/${files.length} · Clues ${found}/${clues.length}`;
+addEventListener('seen',()=>{score();scheduleCaseClosed()});
+score();
+// deep linking is handled once by ui.js (DOMContentLoaded / queueMicrotask + hashchange)
 function blocked(x,z){return Math.abs(x)>4.2||Math.abs(z)>3.75||solids.some(s=>Math.abs(x-s.x)<s.w+.22&&Math.abs(z-s.z)<s.d+.22)}
 const beamAim=V(0,1.4,-4), dir=V(), tmp=V();
 let last=performance.now(), frames=0, slow=0;
@@ -214,18 +368,36 @@ function step(now){
   ray.setFromCamera({x:px*.9,y:py*.9},cam);beamAim.lerp(cast().point,Math.min(1,dt*10));
   torch.target.position.copy(beamAim);held.lookAt(beamAim);held.rotateY(Math.PI);
   torch.intensity=30*clamp(torch.position.distanceTo(beamAim)/3,.35,1.5)*(1+Math.sin(now/110)*.015+Math.sin(now/43)*.012);
+  // hint beacon pulse animation
+  if(beacon.visible){
+    const rem=beaconUntil-now;
+    if(rem<=0){beacon.visible=false;beaconLight.intensity=0}
+    else{
+      const fade=Math.min(1,rem/700), pulse=.5+.5*Math.sin(now/150);
+      const s=beaconMode==='floor'?1+pulse*.45:1.15+pulse*.4;
+      beaconRing.scale.setScalar(s);beaconHalo.scale.setScalar(1+(1-pulse)*.75);
+      beaconRingMat.opacity=(.42+.48*pulse)*fade;
+      beaconHaloMat.opacity=(.18+.42*(1-pulse))*fade;
+      beaconColMat.opacity=(.14+.22*pulse)*fade;
+      beaconLight.intensity=(1.2+1.4*pulse)*fade;
+    }
+  }
   // dust only shows inside the cone
   dir.subVectors(beamAim,torch.position).normalize();
   for(let i=0;i<N;i++){const j=i*3;dp[j+1]-=dt*.025;if(dp[j+1]<0)dp[j+1]=3.4;dp[j]+=Math.sin(now/2000+i)*dt*.02;
     tmp.set(dp[j],dp[j+1],dp[j+2]).sub(torch.position);const d=tmp.length(),c=tmp.dot(dir)/d,b=c>.9&&d<5?(c-.9)*5*(1-d/5):0;dc[j]=b;dc[j+1]=b*.9;dc[j+2]=b*.7}
   dg.attributes.position.needsUpdate=dg.attributes.color.needsUpdate=true;
   fan.rotation.y+=dt*.5;
-  for(const c of clues)if(c.visible&&Math.hypot(c.position.x-pos.x,c.position.z-pos.z)<.55){c.visible=false;found++;score();sfx(3000,.25,.3);
-    note=found===clues.length?'All clues found. The room lights come on.':'Clue: '+c.userData.text;noteUntil=now+4500;if(found===clues.length)amb.intensity=1.5}
+  for(const c of clues)if(c.visible&&Math.hypot(c.position.x-pos.x,c.position.z-pos.z)<.55){
+    c.visible=false;found++;score();sfx(3000,.25,.3);
+    if(found===clues.length&&!autoLit){autoLit=true;setLights(true)}
+    showNote(found===clues.length?'All clues found. The room lights come on.':'Clue: '+c.userData.text,4500);
+    scheduleCaseClosed();
+  }
   ray.setFromCamera({x:0,y:0},cam);near=pick();
   if(!near){ray.setFromCamera({x:px,y:py},cam);near=pick()}
-  $('#act').style.display=near&&!open()?'block':'none';if(near)$('#act').textContent=`Open ${near.title}`;
-  $('#tip').textContent=now<noteUntil?note:on?'Drag to look. Get close to a file, point at it and open it.':'';
+  $('#act').style.display=on&&near&&!open()?'block':'none';if(near)$('#act').textContent=near.label;
+  $('#tip').textContent=now<noteUntil?note:on?'Drag to look. Point at a file, board, typewriter, or door to open it. (H: Hint, C: Progress)':'';
   if(!open())R.render(scene,cam);
   if(on&&!open()&&!document.hidden){slow+=dt;if(++frames===90){const fps=frames/slow;
     if(fps<45&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);size()} frames=slow=0}}
