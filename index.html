@@ -8,16 +8,15 @@
 <style>
 body{background:#000}
 #track{height:1600vh}
-canvas,#dark{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh}
-#dark{pointer-events:none;background:radial-gradient(circle var(--r,190px) at var(--x,50%) var(--y,50%),transparent 0,rgba(0,0,0,.15) 45%,rgba(0,0,0,.75) 75%,#000 100%)}
-#dark::after{content:"";position:absolute;inset:0;background:radial-gradient(circle var(--r,190px) at var(--x,50%) var(--y,50%),rgba(255,225,160,.22),transparent 70%);mix-blend-mode:screen}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh}
+#dark{position:fixed;left:-200px;top:-200px;width:400px;height:400px;pointer-events:none;will-change:transform;
+ background:radial-gradient(circle closest-side,rgba(255,225,160,.1) 0,rgba(0,0,0,.15) 45%,rgba(0,0,0,.75) 75%,#000 100%);box-shadow:0 0 0 6000px #000}
 body.lit #dark{display:none}
 nav{position:fixed;top:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;font-size:13px}
 #label{position:fixed;z-index:2;display:none;background:none;border:0;color:#1c150a;font-weight:700;text-align:center;line-height:1.1;padding:0;overflow:hidden}
 #label:hover,#label:focus-visible{background:rgba(255,235,180,.25)}
 #hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;z-index:2;pointer-events:none;text-shadow:0 0 6px #000;padding:0 16px}
-#label{animation:pulse 2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 22px 6px rgba(255,215,130,.55)}}
+#label{box-shadow:0 0 18px 4px rgba(255,215,130,.45)}
 #load{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
 .seen::after{content:" \2713";color:#d8b25a}
 </style>
@@ -41,14 +40,14 @@ const imgs={}; let started=false;
 function frame(key,i){
   const set=imgs[key]||(imgs[key]=[]);
   if(!set[i]){const im=set[i]=new Image();
-    im.onload=()=>{if(!started){started=true;$('#load').remove()} redraw()};
+    im.onload=()=>im.decode().catch(()=>{}).then(()=>{im.ready=true;if(!started){started=true;$('#load').remove()} redraw()});
     im.src=`frames/${key}/${String(i+1).padStart(3,'0')}.webp`}
   return set[i];
 }
 // load only the shelf in view and the next one
 function loadShelf(n){const f=FILES[n]; if(f&&!f.asked){f.asked=true;for(let i=0;i<N;i++)frame(f.key,i)}}
 function nearest(key,i){
-  for(let d=0;d<N;d++) for(const j of [i-d,i+d]){const im=imgs[key]?.[j]; if(im?.complete&&im.naturalWidth) return im}
+  for(let d=0;d<N;d++) for(const j of [i-d,i+d]){const im=imgs[key]?.[j]; if(im?.ready) return im}
 }
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
 function state(){
@@ -62,13 +61,14 @@ function state(){
 function draw(){
   const {i,p,hold}=state(), f=FILES[i]; loadShelf(i); if(i||p>0) loadShelf(i+1);
   const want=Math.round(p*(N-1)); frame(f.key,want); const im=nearest(f.key,want);
-  const vw=cv.clientWidth, vh=cv.clientHeight, d=Math.min(devicePixelRatio||1,2);
+  const vw=cv.clientWidth, vh=cv.clientHeight, d=Math.min(devicePixelRatio||1,1.5,Math.max(1,H/vh*1.5));
   if(cv.width!==Math.round(vw*d)||cv.height!==Math.round(vh*d)){cv.width=Math.round(vw*d);cv.height=Math.round(vh*d)}
   // cover-fit; on narrow screens drift the crop toward the file
   const s=Math.max(vw/W,vh/H), [bx,by,bw,bh]=f.box;
   const fx=W/2+((bx+bw/2)-W/2)*p;
   const ox=Math.min(0,Math.max(vw-W*s,vw/2-fx*s)), oy=(vh-H*s)/2;
-  if(im) ctx.drawImage(im,ox*d,oy*d,W*s*d,H*s*d);
+  const stamp=im&&`${im.src}|${ox}|${oy}|${cv.width}x${cv.height}`;
+  if(im&&stamp!==last){last=stamp; ctx.drawImage(im,ox*d,oy*d,W*s*d,H*s*d)}
   if(hold){
     const [x,y,w,h]=f.label;
     Object.assign(label.style,{display:'block',left:ox+x*s+'px',top:oy+y*s+'px',width:w*s+'px',height:h*s+'px',fontSize:Math.max(9,w*s/10)+'px'});
@@ -78,16 +78,17 @@ function draw(){
   goal=Math.min(vw,vh)*(hold?.55:.32);
   say(hold?`${f.sub}: click the label to open`:p===0&&i===0?'Move your torch. Scroll to search the room.':'');
 }
-let queued=false, held=-1;
+let queued=false, held=-1, last='';
 const redraw=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
 addEventListener('scroll',redraw,{passive:true}); addEventListener('resize',redraw);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tx=innerWidth/2, ty=innerHeight/2, cx=tx, cy=ty, radius=0, goal=200;
 function torch(e){const t=e.touches?e.touches[0]:e;tx=t.clientX;ty=t.clientY}
-(function beam(now=0){
-  const k=calm?1:.14; cx+=(tx-cx)*k; cy+=(ty-cy)*k; radius+=(goal-radius)*(calm?1:.05);
-  const flick=calm?0:Math.sin(now/90)*2+Math.sin(now/37)*1.5;
-  dark.style.setProperty('--x',cx+'px'); dark.style.setProperty('--y',cy+'px'); dark.style.setProperty('--r',radius+flick+'px');
+let drawn='';
+(function beam(){
+  const k=calm?1:.22; cx+=(tx-cx)*k; cy+=(ty-cy)*k; radius+=(goal-radius)*(calm?1:.08);
+  const t=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(${(radius/200).toFixed(3)})`;
+  if(t!==drawn) dark.style.transform=drawn=t;   // nothing to do while the torch is still
   requestAnimationFrame(beam);
 })();
 let typing, said='';
